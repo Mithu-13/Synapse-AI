@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 
 function Chat() {
@@ -6,6 +5,8 @@ function Chat() {
   const [answer, setAnswer] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const API = "https://synapse-ai-1bjx.onrender.com";
 
   const sendMessage = async (e) => {
     e.preventDefault();
@@ -17,7 +18,7 @@ function Chat() {
     setError("");
 
     try {
-      const API = "https://synapse-ai-1bjx.onrender.com";
+      const response = await fetch(`${API}/chat`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -35,6 +36,7 @@ function Chat() {
 
       setAnswer(data.answer || data.response || "No answer received.");
       setQuestion("");
+
     } catch (err) {
       setError(err.message);
     } finally {

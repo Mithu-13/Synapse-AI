@@ -5,7 +5,7 @@ import {
   Brain, LayoutDashboard, MessageSquare, FileText,
   Network, Settings, Upload, File, Trash2, BookOpen
 } from "lucide-react";
-const API = "https://synapse-ai-1bjx.onrender.com";
+https://synapse-ai-1bjx.onrender.com
 
 function Document() {
   const [files, setFiles] = useState([]);
