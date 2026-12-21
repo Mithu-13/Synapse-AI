@@ -1,0 +1,246 @@
+
+import React, { useEffect, useState } from "react";
+
+const API = "http://127.0.0.1:8000";
+
+export default function KnowledgeMap() {
+  const [documents, setDocuments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetch(`${API}/documents`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Backend connection failed");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        setDocuments(data.documents || []);
+        setLoading(false);
+      })
+      .catch(() => {
+        setError("Backend connect aagala. Backend server run aagudha check pannunga.");
+        setLoading(false);
+      });
+  }, []);
+
+  const allTopics = documents.flatMap((doc) =>
+    (doc.topics || []).map((topic) => ({
+      name: topic,
+      document: doc.name,
+      id: `${doc.id}-${topic}`,
+    }))
+  );
+
+  return (
+    <div style={styles.page}>
+      <div style={styles.header}>
+        <div>
+          <h1 style={styles.heading}>Knowledge Graph</h1>
+          <p style={styles.subtitle}>
+            Visualize connections between your documents and topics.
+          </p>
+        </div>
+        <button
+          style={styles.refresh}
+          onClick={() => window.location.reload()}
+        >
+          Refresh
+        </button>
+      </div>
+
+      <div style={styles.stats}>
+        <div style={styles.statCard}>
+          <h2>{documents.length}</h2>
+          <p>Documents</p>
+        </div>
+        <div style={styles.statCard}>
+          <h2>{allTopics.length}</h2>
+          <p>Extracted Topics</p>
+        </div>
+      </div>
+
+      {loading && <p>Loading Knowledge Graph...</p>}
+      {error && <p style={{ color: "#ef4444" }}>{error}</p>}
+
+      {!loading && !error && documents.length === 0 && (
+        <div style={styles.empty}>
+          <h2>No Documents Found</h2>
+          <p>First upload a PDF in the Documents page.</p>
+        </div>
+      )}
+
+      {!loading && !error && documents.length > 0 && (
+        <div style={styles.graph}>
+          <div style={styles.legend}>
+            <span style={styles.documentDot}></span> Documents
+            <span style={styles.topicDot}></span> Topics
+          </div>
+
+          {documents.map((doc, index) => {
+            const topics = doc.topics || [];
+
+            return (
+              <div style={styles.documentGroup} key={doc.id || index}>
+                <div style={styles.documentNode}>
+                  <span style={{ fontSize: 24 }}>📄</span>
+                  <strong>{doc.name}</strong>
+                  <small>{topics.length} topics</small>
+                </div>
+
+                <div style={styles.connector}></div>
+
+                <div style={styles.topics}>
+                  {topics.length > 0 ? (
+                    topics.map((topic, topicIndex) => (
+                      <div
+                        key={`${doc.id}-${topicIndex}`}
+                        style={styles.topicNode}
+                      >
+                        <span style={styles.topicLine}></span>
+                        <span>🧠</span>
+                        {topic}
+                      </div>
+                    ))
+                  ) : (
+                    <p style={styles.noTopics}>
+                      No topics extracted from this document.
+                    </p>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const styles = {
+  page: {
+    minHeight: "100vh",
+    background: "#0f172a",
+    color: "#f8fafc",
+    padding: "32px",
+    fontFamily: "Arial, sans-serif",
+  },
+  header: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: "16px",
+    flexWrap: "wrap",
+  },
+  heading: { fontSize: "30px", margin: 0 },
+  subtitle: { color: "#94a3b8", marginTop: "10px" },
+  refresh: {
+    background: "#6366f1",
+    color: "white",
+    border: "none",
+    borderRadius: "8px",
+    padding: "12px 20px",
+    cursor: "pointer",
+  },
+  stats: {
+    display: "flex",
+    gap: "18px",
+    margin: "28px 0",
+    flexWrap: "wrap",
+  },
+  statCard: {
+    background: "#1e293b",
+    padding: "18px 28px",
+    borderRadius: "12px",
+    minWidth: "130px",
+  },
+  graph: {
+    background: "#172033",
+    border: "1px solid #334155",
+    borderRadius: "16px",
+    padding: "24px",
+    overflowX: "auto",
+  },
+  legend: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    color: "#cbd5e1",
+    marginBottom: "24px",
+  },
+  documentDot: {
+    width: "12px",
+    height: "12px",
+    background: "#6366f1",
+    borderRadius: "50%",
+    display: "inline-block",
+  },
+  topicDot: {
+    width: "12px",
+    height: "12px",
+    background: "#10b981",
+    borderRadius: "50%",
+    display: "inline-block",
+    marginLeft: "15px",
+  },
+  documentGroup: {
+    display: "flex",
+    alignItems: "center",
+    gap: "18px",
+    marginBottom: "28px",
+    minWidth: "600px",
+  },
+  documentNode: {
+    width: "190px",
+    minHeight: "100px",
+    background: "#312e81",
+    border: "2px solid #818cf8",
+    borderRadius: "14px",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "8px",
+    padding: "12px",
+    textAlign: "center",
+    overflowWrap: "anywhere",
+  },
+  connector: {
+    width: "35px",
+    height: "2px",
+    background: "#818cf8",
+    flexShrink: 0,
+  },
+  topics: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "12px",
+    flex: 1,
+  },
+  topicNode: {
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    background: "#064e3b",
+    border: "1px solid #10b981",
+    borderRadius: "30px",
+    padding: "12px 16px",
+    color: "#d1fae5",
+    position: "relative",
+  },
+  topicLine: {
+    width: "12px",
+    height: "2px",
+    background: "#10b981",
+  },
+  noTopics: { color: "#fbbf24" },
+  empty: {
+    textAlign: "center",
+    padding: "60px 20px",
+    background: "#1e293b",
+    borderRadius: "14px",
+  },
+};
