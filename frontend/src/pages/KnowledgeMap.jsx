@@ -7,7 +7,7 @@ import {
   ChevronRight
 } from "lucide-react";
 
-const API = "http://127.0.0.1:8000";
+const API = "https://synapse-ai-backend-infg.onrender.com";
 
 function KnowledgeMap() {
   const [documents, setDocuments] = useState([]);
