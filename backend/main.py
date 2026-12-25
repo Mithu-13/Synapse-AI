@@ -18,6 +18,17 @@ app = FastAPI(title="Synapse AI Backend")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://synapse-ai-platform-mithu-ten.vercel.app",
+        "https://synapse-ai-frontend-azure.vercel.app",
+        "https://synapse-ai-self.vercel.app"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+    allow_origins=[
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "https://synapse-ai-platform-mithu-ten.vercel.app"
