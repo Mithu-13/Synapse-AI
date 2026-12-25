@@ -28,7 +28,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-    allow_origins=[
+     allow_origins=[
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "https://synapse-ai-platform-mithu-ten.vercel.app"
@@ -36,7 +36,6 @@ app.add_middleware(
 allow_credentials=True,
 allow_methods=["*"],
 allow_headers=["*"],
-
 BASE_DIR = Path(__file__).resolve().parent
 UPLOAD_DIR = BASE_DIR / "uploads"
 DATA_FILE = BASE_DIR / "documents.json"
